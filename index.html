@@ -462,7 +462,9 @@
 
         .widget[data-view="icons"] .link-item {
             flex-direction: column;
-            justify-content: center;
+            /* 由 center 改 flex-start：標籤行數多少都唔會令 icon 上下浮動，
+               icon 一律貼齊卡片頂部 → 同一 grid row 嘅 icon 全部同一水平軸 */
+            justify-content: flex-start;
             align-items: center;
             gap: 6px;
             padding: 8px 6px 7px;
@@ -482,11 +484,16 @@
             width: 32px;
             height: 32px;
             border-radius: 7px;
+            flex: 0 0 auto;          /* 唔准被壓／拉，固定 32px 高度 */
+            object-position: center;
         }
 
         .widget[data-view="icons"] .link-item .link-label {
             flex: none;
             width: 100%;
+            /* 固定兩行高度（line-height 1.25 × 2）：1 行同 2 行標籤都佔同樣高度，
+               令下面嘅 ×N 計數同下一 row 嘅 icon 都鎖死喺同一條水平線 */
+            height: 2.5em;
             font-size: 0.72rem;
             text-align: center;
             line-height: 1.25;
@@ -494,8 +501,19 @@
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
+            -webkit-box-pack: center;   /* 單行標籤喺兩行格內垂直居中，唔會貼頂 */
             white-space: normal;
             word-break: break-word;
+        }
+
+        /* 最常用書籤嘅排名數字：改成角落小徽章，唔再佔用欄位高度 */
+        .widget[data-view="icons"] .link-item .mv-rank {
+            position: absolute;
+            top: 2px;
+            left: 4px;
+            width: auto;
+            font-size: 0.58rem;
+            opacity: 0.5;
         }
 
         .widget[data-view="icons"] .link-item .link-edit-actions {
