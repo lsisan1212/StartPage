@@ -11,7 +11,7 @@
 | 分類 | 內容 |
 |---|---|
 | 書籤 | 多頁面（page tabs）、小工具（widget）分組、list / icons 檢視、masonry 瀑布流、拖曳重排、跨頁拖移、widget 顏色／收埋 |
-| 小工具類型 | 連結清單、Crypto 報價（CoinGecko + Binance，紅漲綠跌）、股票報價（騰訊 qt.gtimg，A股/港股/美股，紅漲綠跌）、天氣（Open-Meteo，免 key）、便簽、待辦、計時器／番茄鐘、最常用書籤（click 統計自動生成） |
+| 小工具類型 | 連結清單、Crypto 報價（CoinGecko + Binance，可自訂顯示名，紅漲綠跌）、股票報價（騰訊 qt.gtimg，A股/港股/美股，紅漲綠跌）、天氣（Open-Meteo，免 key）、便簽、待辦、計時器／番茄鐘、最常用書籤（click 統計自動生成） |
 | 搜尋 | 搜尋列（Google/Bing/DDG/Brave/YouTube/GitHub + AI engines + YT Transcript）+ Command palette（`Ctrl+Shift+K` 或頂欄 `⌘`） |
 | 外觀 | 6 主題、強調色、背景（純色／Bing 每日一圖／圖片 URL）、密度（compact/cozy/spacious）、三語 i18n（en/繁中/简中） |
 | 數據 | 匯出／匯入 JSON、複製／貼上、QR 碼傳送、5 位數字 code 傳送、匯入瀏覽器書籤（Netscape `bookmarks.html`） |
@@ -42,7 +42,8 @@
 | BTCDOM（Bitcoin Dominance） | `binance:BTCDOMUSDT` — CoinGecko 冇，走 Binance futures |
 | 其他 Binance 現貨／合約 | `binance:BTCUSDT`、`binance:ETHUSDT`（先試 futures，再試 spot） |
 
-- 完整例子：`bitcoin, ethereum, binancecoin, the-open-network, cosmos, world-liberty-financial, binance:BTCDOMUSDT`
+- **改顯示名**：用 `id=名稱`，例 `cosmos=宇宙`、`world-liberty-financial=川普幣`（名稱可以有空格／中文，但唔可以有逗號）。
+- 完整例子：`bitcoin, ethereum, binancecoin=BNB, the-open-network=TON, cosmos=宇宙, world-liberty-financial=川普幣, binance:BTCDOMUSDT=市佔`
 - CoinGecko ID 查法：<https://www.coingecko.com> 開該幣 → URL 最後一段就係 id（例：`/en/coins/cosmos` → `cosmos`）。
 
 ## 快捷鍵
@@ -55,7 +56,7 @@
 ## 版本
 
 - 頁底 footer 顯示版本號（link 去 repo）+ 更新日期；`manifest.json` 有 `version` 欄位。
-- 目前：v1.4.0（2026-12-07）
+- 目前：v1.5.0（2026-12-07）
 
 ## 檔案
 

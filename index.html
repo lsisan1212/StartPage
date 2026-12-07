@@ -1227,7 +1227,7 @@
 <!-- ===== Main Content ===== -->
 <div class="content">
     <div class="widgets-grid" id="widgetsGrid"></div>
-    <div class="version-footer">⬡ Startpage <a href="https://github.com/lsisan1212/StartPage" target="_blank" rel="noopener">v1.4.0</a> · Updated 2026-12-07</div>
+    <div class="version-footer">⬡ Startpage <a href="https://github.com/lsisan1212/StartPage" target="_blank" rel="noopener">v1.5.0</a> · Updated 2026-12-07</div>
 </div>
 
 <!-- ===== Modal ===== -->
@@ -1595,7 +1595,7 @@ const I18N = {
         'crypto.empty': 'No coins yet — click the widget menu to edit',
         'crypto.editCoins': 'Coins',
         'crypto.coinsLabel': 'CoinGecko IDs (comma separated)',
-        'crypto.coinsHint': 'e.g. bitcoin, ethereum, solana · Binance index/futures: binance:BTCDOMUSDT',
+        'crypto.coinsHint': 'e.g. bitcoin, ethereum · custom name: cosmos=Cosmos Hub · Binance index/futures: binance:BTCDOMUSDT',
         'crypto.saved': '✅ Coin list saved',
         'weather.loading': 'Fetching weather…',
         'weather.error': '⚠️ Could not fetch weather',
@@ -1829,7 +1829,7 @@ const I18N = {
         'crypto.empty': '未有貨幣 — 喺小工具選單編輯',
         'crypto.editCoins': '貨幣',
         'crypto.coinsLabel': 'CoinGecko ID（逗號分隔）',
-        'crypto.coinsHint': '例如 bitcoin, ethereum, solana · Binance 指數／合約：binance:BTCDOMUSDT',
+        'crypto.coinsHint': '例如 bitcoin, ethereum · 改顯示名：cosmos=宇宙 · Binance 指數／合約：binance:BTCDOMUSDT',
         'crypto.saved': '✅ 已儲存貨幣清單',
         'weather.loading': '正在取得天氣…',
         'weather.error': '⚠️ 抓唔到天氣資料',
@@ -2063,7 +2063,7 @@ const I18N = {
         'crypto.empty': '暂无货币 — 在组件菜单中编辑',
         'crypto.editCoins': '货币',
         'crypto.coinsLabel': 'CoinGecko ID（逗号分隔）',
-        'crypto.coinsHint': '例如 bitcoin, ethereum, solana · Binance 指数／合约：binance:BTCDOMUSDT',
+        'crypto.coinsHint': '例如 bitcoin, ethereum · 改显示名：cosmos=宇宙 · Binance 指数／合约：binance:BTCDOMUSDT',
         'crypto.saved': '✅ 已保存货币列表',
         'weather.loading': '正在取得天气…',
         'weather.error': '⚠️ 抓不到天气数据',
@@ -4921,6 +4921,16 @@ function cryptoIdLabel(id) {
     const s = String(id || '');
     return s.startsWith('binance:') ? s.slice(8).toUpperCase() + ' · Binance' : s;
 }
+/** widget.coins 條目：'id' 或 'id=自訂名稱'（名稱可中文／有空格，但唔可以含逗號） */
+function parseCoinEntry(entry) {
+    const raw = String(entry == null ? '' : entry).trim();
+    if (!raw) return { id: '', label: '' };
+    const i = raw.indexOf('=');
+    if (i < 0) return { id: raw.toLowerCase(), label: '' };
+    const id = raw.slice(0, i).trim().toLowerCase();
+    const label = raw.slice(i + 1).trim();
+    return { id, label: id ? label : '' };
+}
 function fmtPrice(p) {
     if (p == null || isNaN(p)) return '—';
     if (p >= 1000) return p.toLocaleString('en-US', { maximumFractionDigits: 0 });
@@ -4953,7 +4963,8 @@ async function fetchBinanceRow(sym) {
 async function fetchCrypto(widget, force) {
     const c = cryptoCache[widget.id];
     if (!force && c && Date.now() - c.ts < 55000) return c;
-    const ids = (widget.coins || []).map(s => String(s).trim().toLowerCase()).filter(Boolean);
+    const entries = (widget.coins || []).map(parseCoinEntry).filter(e => e.id);
+    const ids = entries.map(e => e.id);
     if (!ids.length) {
         cryptoCache[widget.id] = { ts: Date.now(), rows: [] };
         return cryptoCache[widget.id];
@@ -4999,6 +5010,14 @@ function renderCryptoBody(widget, body) {
     box.innerHTML = `<div class="dw-loading">${escapeHtml(t('crypto.loading'))}</div>`;
     body.appendChild(box);
 
+    /* 自訂名稱：'id=名稱' → 大字顯示名稱 */
+    const customLabel = {};
+    (widget.coins || []).forEach(e => {
+        const p = parseCoinEntry(e);
+        if (p.id && p.label) customLabel[p.id] = p.label;
+    });
+    const symOf = (id) => customLabel[id] || cryptoSym(id);
+
     const paint = (st) => {
         if (!st.rows.length) {
             box.innerHTML = st.error
@@ -5010,7 +5029,7 @@ function renderCryptoBody(widget, body) {
                 const chgTxt = r.chg == null ? '' :
                     `<span class="dw-chg ${up ? 'dw-up' : 'dw-down'}">${up ? '▲' : '▼'} ${Math.abs(r.chg).toFixed(2)}%</span>`;
                 return `<div class="dw-row">
-                    <span class="dw-name"><span class="dw-sym">${escapeHtml(cryptoSym(r.id))}</span><span class="dw-id">${escapeHtml(cryptoIdLabel(r.id))}</span></span>
+                    <span class="dw-name"><span class="dw-sym">${escapeHtml(symOf(r.id))}</span><span class="dw-id">${escapeHtml(cryptoIdLabel(r.id))}</span></span>
                     <span class="dw-right"><span class="dw-price">$${fmtPrice(r.price)}</span>${chgTxt}</span>
                 </div>`;
             }).join('') + (st.error ? `<div class="dw-error" style="padding:6px 0 0">${escapeHtml(t('crypto.stale'))}</div>` : '');
@@ -5822,7 +5841,10 @@ function editWidgetConfig(widgetId) {
         const title = document.getElementById('ewTitle').value.trim();
         if (title) widget.title = title;
         if (type === 'crypto') {
-            const coins = document.getElementById('ewExtra').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+            const coins = document.getElementById('ewExtra').value.split(',')
+                .map(s => parseCoinEntry(s))
+                .filter(e => e.id)
+                .map(e => e.id + (e.label ? '=' + e.label : ''));
             if (coins.length) { widget.coins = coins; delete cryptoCache[widgetId]; }
         } else if (type === 'stock') {
             const syms = document.getElementById('ewExtra').value.split(',').map(s => s.trim()).filter(Boolean);
