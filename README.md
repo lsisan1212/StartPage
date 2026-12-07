@@ -11,7 +11,7 @@
 | 分類 | 內容 |
 |---|---|
 | 書籤 | 多頁面（page tabs）、小工具（widget）分組、list / icons 檢視、masonry 瀑布流、拖曳重排、跨頁拖移、widget 顏色／收埋 |
-| 小工具類型 | 連結清單、Crypto 報價（CoinGecko，紅漲綠跌）、股票報價（騰訊 qt.gtimg，A股/港股/美股，紅漲綠跌）、天氣（Open-Meteo，免 key）、便簽、待辦、計時器／番茄鐘、最常用書籤（click 統計自動生成） |
+| 小工具類型 | 連結清單、Crypto 報價（CoinGecko + Binance，紅漲綠跌）、股票報價（騰訊 qt.gtimg，A股/港股/美股，紅漲綠跌）、天氣（Open-Meteo，免 key）、便簽、待辦、計時器／番茄鐘、最常用書籤（click 統計自動生成） |
 | 搜尋 | 搜尋列（Google/Bing/DDG/Brave/YouTube/GitHub + AI engines + YT Transcript）+ Command palette（`Ctrl+Shift+K` 或頂欄 `⌘`） |
 | 外觀 | 6 主題、強調色、背景（純色／Bing 每日一圖／圖片 URL）、密度（compact/cozy/spacious）、三語 i18n（en/繁中/简中） |
 | 數據 | 匯出／匯入 JSON、複製／貼上、QR 碼傳送、5 位數字 code 傳送、匯入瀏覽器書籤（Netscape `bookmarks.html`） |
@@ -28,6 +28,23 @@
 - 上鎖頁面嘅書籤唔會出現喺全域書籤搜尋／Command palette／最常用書籤；匯出、複製、QR、5 位 code 傳送都會先要求解鎖所有上鎖頁面。
 - ⚠️ **只係 UI 層防護，唔係加密**：資料仍然以明文存喺 `localStorage`／匯出 JSON，識用 devtools 嘅人可以直接讀到。唔好當佢頂得住真正攻擊。忘記密碼 = 要用 devtools 刪 `page.lock` 或者清 localStorage。
 
+## 加幣入 Crypto 小工具
+
+小工具右上 ✏️ → 填 `CoinGecko IDs`（逗號分隔）。常用 ID：
+
+| 想睇 | 填入 |
+|---|---|
+| BTC / ETH / SOL | `bitcoin` / `ethereum` / `solana` |
+| BNB | `binancecoin` |
+| TON | `the-open-network`（舊 id `toncoin` 已失效） |
+| ATOM（Cosmos） | `cosmos` |
+| WLFI | `world-liberty-financial` |
+| BTCDOM（Bitcoin Dominance） | `binance:BTCDOMUSDT` — CoinGecko 冇，走 Binance futures |
+| 其他 Binance 現貨／合約 | `binance:BTCUSDT`、`binance:ETHUSDT`（先試 futures，再試 spot） |
+
+- 完整例子：`bitcoin, ethereum, binancecoin, the-open-network, cosmos, world-liberty-financial, binance:BTCDOMUSDT`
+- CoinGecko ID 查法：<https://www.coingecko.com> 開該幣 → URL 最後一段就係 id（例：`/en/coins/cosmos` → `cosmos`）。
+
 ## 快捷鍵
 
 - `Ctrl/Cmd+K` — 聚焦搜尋列
@@ -38,7 +55,7 @@
 ## 版本
 
 - 頁底 footer 顯示版本號（link 去 repo）+ 更新日期；`manifest.json` 有 `version` 欄位。
-- 目前：v1.3.0（2026-12-07）
+- 目前：v1.4.0（2026-12-07）
 
 ## 檔案
 

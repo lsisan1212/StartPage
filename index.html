@@ -1227,7 +1227,7 @@
 <!-- ===== Main Content ===== -->
 <div class="content">
     <div class="widgets-grid" id="widgetsGrid"></div>
-    <div class="version-footer">⬡ Startpage <a href="https://github.com/lsisan1212/StartPage" target="_blank" rel="noopener">v1.3.0</a> · Updated 2026-12-07</div>
+    <div class="version-footer">⬡ Startpage <a href="https://github.com/lsisan1212/StartPage" target="_blank" rel="noopener">v1.4.0</a> · Updated 2026-12-07</div>
 </div>
 
 <!-- ===== Modal ===== -->
@@ -1595,7 +1595,7 @@ const I18N = {
         'crypto.empty': 'No coins yet — click the widget menu to edit',
         'crypto.editCoins': 'Coins',
         'crypto.coinsLabel': 'CoinGecko IDs (comma separated)',
-        'crypto.coinsHint': 'e.g. bitcoin, ethereum, solana',
+        'crypto.coinsHint': 'e.g. bitcoin, ethereum, solana · Binance index/futures: binance:BTCDOMUSDT',
         'crypto.saved': '✅ Coin list saved',
         'weather.loading': 'Fetching weather…',
         'weather.error': '⚠️ Could not fetch weather',
@@ -1829,7 +1829,7 @@ const I18N = {
         'crypto.empty': '未有貨幣 — 喺小工具選單編輯',
         'crypto.editCoins': '貨幣',
         'crypto.coinsLabel': 'CoinGecko ID（逗號分隔）',
-        'crypto.coinsHint': '例如 bitcoin, ethereum, solana',
+        'crypto.coinsHint': '例如 bitcoin, ethereum, solana · Binance 指數／合約：binance:BTCDOMUSDT',
         'crypto.saved': '✅ 已儲存貨幣清單',
         'weather.loading': '正在取得天氣…',
         'weather.error': '⚠️ 抓唔到天氣資料',
@@ -2063,7 +2063,7 @@ const I18N = {
         'crypto.empty': '暂无货币 — 在组件菜单中编辑',
         'crypto.editCoins': '货币',
         'crypto.coinsLabel': 'CoinGecko ID（逗号分隔）',
-        'crypto.coinsHint': '例如 bitcoin, ethereum, solana',
+        'crypto.coinsHint': '例如 bitcoin, ethereum, solana · Binance 指数／合约：binance:BTCDOMUSDT',
         'crypto.saved': '✅ 已保存货币列表',
         'weather.loading': '正在取得天气…',
         'weather.error': '⚠️ 抓不到天气数据',
@@ -4900,14 +4900,26 @@ function renderLinksBody(widget, body) {
    ============================================================ */
 const CRYPTO_SYMBOLS = {
     bitcoin: 'BTC', ethereum: 'ETH', solana: 'SOL', dogecoin: 'DOGE', ripple: 'XRP',
-    cardano: 'ADA', binancecoin: 'BNB', tron: 'TRX', toncoin: 'TON', avalanche: 'AVAX',
+    cardano: 'ADA', binancecoin: 'BNB', tron: 'TRX', toncoin: 'TON', 'the-open-network': 'TON',
+    cosmos: 'ATOM', 'world-liberty-financial': 'WLFI',
+    avalanche: 'AVAX',
     chainlink: 'LINK', polkadot: 'DOT', litecoin: 'LTC', 'shiba-inu': 'SHIB', uniswap: 'UNI',
     aptos: 'APT', sui: 'SUI', pepe: 'PEPE', near: 'NEAR', arbitrum: 'ARB', optimism: 'OP',
     polygon: 'MATIC', stellar: 'XLM', hedera: 'HBAR', render: 'RENDER', 'filecoin': 'FIL'
 };
 function cryptoSym(id) {
-    if (CRYPTO_SYMBOLS[id]) return CRYPTO_SYMBOLS[id];
-    return id.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).slice(0, 6);
+    const key = String(id || '');
+    /* binance:BTCDOMUSDT → BTCDOM */
+    if (key.startsWith('binance:')) {
+        return key.slice(8).toUpperCase().replace(/(USDT|USDC|BUSD|PERP)$/, '') || 'BINANCE';
+    }
+    if (CRYPTO_SYMBOLS[key]) return CRYPTO_SYMBOLS[key];
+    return key.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).slice(0, 6);
+}
+/** 顯示用 id（binance: 前綴唔顯示） */
+function cryptoIdLabel(id) {
+    const s = String(id || '');
+    return s.startsWith('binance:') ? s.slice(8).toUpperCase() + ' · Binance' : s;
 }
 function fmtPrice(p) {
     if (p == null || isNaN(p)) return '—';
@@ -4916,6 +4928,28 @@ function fmtPrice(p) {
     if (p >= 0.01) return p.toFixed(4);
     return p.toFixed(6);
 }
+/** Binance 單一 symbol 報價：先試 futures（BTCDOMUSDT 等指數只喺 futures），再試 spot
+ *  回傳 { price, chg } 或 { failed:true }（網絡問題）；symbol 唔存在 → {} */
+async function fetchBinanceRow(sym) {
+    const urls = [
+        'https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=' + encodeURIComponent(sym),
+        'https://api.binance.com/api/v3/ticker/24hr?symbol=' + encodeURIComponent(sym)
+    ];
+    let failed = false;
+    for (const u of urls) {
+        try {
+            const r = await fetch(u);
+            if (r.status === 400 || r.status === 404) continue;   /* 此來源冇呢個 symbol */
+            if (!r.ok) { failed = true; continue; }
+            const j = await r.json();
+            const price = Number(j.lastPrice != null ? j.lastPrice : j.price);
+            if (!isFinite(price)) { failed = true; continue; }
+            return { price, chg: Number(j.priceChangePercent) };
+        } catch (e) { failed = true; }
+    }
+    return failed ? { failed: true } : {};
+}
+
 async function fetchCrypto(widget, force) {
     const c = cryptoCache[widget.id];
     if (!force && c && Date.now() - c.ts < 55000) return c;
@@ -4924,16 +4958,39 @@ async function fetchCrypto(widget, force) {
         cryptoCache[widget.id] = { ts: Date.now(), rows: [] };
         return cryptoCache[widget.id];
     }
-    try {
-        const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids='
-            + encodeURIComponent(ids.join(',')) + '&vs_currencies=usd&include_24hr_change=true');
-        if (!res.ok) throw new Error('http ' + res.status);
-        const j = await res.json();
-        const rows = ids.filter(id => j[id]).map(id => ({ id, price: j[id].usd, chg: j[id].usd_24h_change }));
-        cryptoCache[widget.id] = { ts: Date.now(), rows };
-    } catch (e) {
-        cryptoCache[widget.id] = { ts: Date.now(), rows: c ? c.rows : [], error: true };
-    }
+
+    const cgIds = ids.filter(id => !id.startsWith('binance:'));
+    const bnPairs = ids.filter(id => id.startsWith('binance:'))
+        .map(id => ({ id, sym: id.slice(8).toUpperCase() }));
+
+    const found = {};       /* id → { price, chg } */
+    let anyError = false;
+    const jobs = [];
+
+    if (cgIds.length) jobs.push((async () => {
+        try {
+            const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids='
+                + encodeURIComponent(cgIds.join(',')) + '&vs_currencies=usd&include_24hr_change=true');
+            if (!res.ok) throw new Error('http ' + res.status);
+            const j = await res.json();
+            cgIds.forEach(id => { if (j[id]) found[id] = { price: j[id].usd, chg: j[id].usd_24h_change }; });
+        } catch (e) { anyError = true; }
+    })());
+
+    bnPairs.forEach(({ id, sym }) => jobs.push((async () => {
+        const r = await fetchBinanceRow(sym);
+        if (r.price != null) found[id] = r;
+        else if (r.failed) anyError = true;   /* 純「symbol 唔存在」唔算網絡錯誤 */
+    })()));
+
+    await Promise.all(jobs);
+
+    const rows = ids.filter(id => found[id]).map(id => ({ id, price: found[id].price, chg: found[id].chg }));
+    cryptoCache[widget.id] = {
+        ts: Date.now(),
+        rows: rows.length ? rows : (c ? c.rows : []),
+        error: anyError
+    };
     return cryptoCache[widget.id];
 }
 function renderCryptoBody(widget, body) {
@@ -4953,7 +5010,7 @@ function renderCryptoBody(widget, body) {
                 const chgTxt = r.chg == null ? '' :
                     `<span class="dw-chg ${up ? 'dw-up' : 'dw-down'}">${up ? '▲' : '▼'} ${Math.abs(r.chg).toFixed(2)}%</span>`;
                 return `<div class="dw-row">
-                    <span class="dw-name"><span class="dw-sym">${escapeHtml(cryptoSym(r.id))}</span><span class="dw-id">${escapeHtml(r.id)}</span></span>
+                    <span class="dw-name"><span class="dw-sym">${escapeHtml(cryptoSym(r.id))}</span><span class="dw-id">${escapeHtml(cryptoIdLabel(r.id))}</span></span>
                     <span class="dw-right"><span class="dw-price">$${fmtPrice(r.price)}</span>${chgTxt}</span>
                 </div>`;
             }).join('') + (st.error ? `<div class="dw-error" style="padding:6px 0 0">${escapeHtml(t('crypto.stale'))}</div>` : '');
