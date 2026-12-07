@@ -245,6 +245,31 @@
         .page-tab .tab-close { margin-left: 8px; opacity: 0.6; font-size: 0.9rem; }
         .page-tab .tab-close:hover { opacity: 1; }
 
+        /* ---- Password-locked tab ---- */
+        .page-tab .tab-lock-btn { margin-left: 8px; opacity: 0.5; font-size: 0.85rem; line-height: 1; cursor: pointer; }
+        .page-tab .tab-lock-btn:hover { opacity: 1; }
+        .page-tab.sealed { border-style: dashed; border-color: var(--accent); }
+
+        /* ---- Page lock screen（頁面鎖住時取代 widget grid） ---- */
+        .page-lock {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 12px; padding: 64px 24px; text-align: center;
+            width: 100%; box-sizing: border-box;
+            background: var(--surface); border: 1px dashed var(--border);
+            border-radius: var(--radius); color: var(--text-muted);
+        }
+        .page-lock .lock-ico { font-size: 2.2rem; line-height: 1; }
+        .page-lock h3 { color: var(--text); font-size: 1.05rem; margin: 0; }
+        .page-lock p { font-size: 0.85rem; margin: 0; max-width: 340px; }
+        .page-lock .lock-form { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+        .page-lock input {
+            width: 200px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text); font-size: 0.9rem; font-family: var(--font); outline: none;
+        }
+        .page-lock input:focus { border-color: var(--accent); }
+        .page-lock .lock-err { color: #f87171; font-size: 0.82rem; min-height: 1.1em; }
+        .lock-msg { color: #f87171; font-size: 0.82rem; min-height: 1.1em; margin-top: -6px; }
+
         .page-tab-add {
             padding: 6px 12px;
             border-radius: 20px;
@@ -1202,7 +1227,7 @@
 <!-- ===== Main Content ===== -->
 <div class="content">
     <div class="widgets-grid" id="widgetsGrid"></div>
-    <div class="version-footer">⬡ Startpage <a href="https://github.com/lsisan1212/StartPage" target="_blank" rel="noopener">v1.2.2</a> · Updated 2026-11-11</div>
+    <div class="version-footer">⬡ Startpage <a href="https://github.com/lsisan1212/StartPage" target="_blank" rel="noopener">v1.3.0</a> · Updated 2026-12-07</div>
 </div>
 
 <!-- ===== Modal ===== -->
@@ -1508,6 +1533,23 @@ const I18N = {
         'page.added': '✅ Page added',
         'page.renamed': '✅ Page renamed',
         'page.deleted': '🗑 Page deleted',
+        'lock.title': '🔒 Password required',
+        'lock.subtitle': 'This page is password-protected. Enter the password to view and edit it.',
+        'lock.placeholder': 'Password',
+        'lock.unlock': 'Unlock',
+        'lock.cancel': 'Cancel',
+        'lock.wrong': '❌ Wrong password',
+        'lock.tabTitle': 'Password lock',
+        'lock.editTitle': 'Set a password for this page',
+        'lock.newPw': 'New password',
+        'lock.confirmPw': 'Confirm password',
+        'lock.save': 'Set password',
+        'lock.empty': '⚠️ Password cannot be empty',
+        'lock.mismatch': '⚠️ Passwords do not match',
+        'lock.setDone': '🔒 Page locked',
+        'lock.removeConfirm': 'Remove the password lock from "{name}"? Anyone will be able to open it.',
+        'lock.removed': '🔓 Lock removed',
+        'lock.exportBlocked': '⚠️ Unlock all locked pages first (export/copy would expose them)',
         'widget.addWidget': 'Widget title:',
         'widget.newWidget': 'New Widget',
         'widget.rename': 'Rename widget:',
@@ -1725,6 +1767,23 @@ const I18N = {
         'page.added': '✅ 已新增頁面',
         'page.renamed': '✅ 已重新命名頁面',
         'page.deleted': '🗑 已刪除頁面',
+        'lock.title': '🔒 需要密碼',
+        'lock.subtitle': '此頁面已加密碼保護。輸入密碼後才可以查看及編輯。',
+        'lock.placeholder': '密碼',
+        'lock.unlock': '解鎖',
+        'lock.cancel': '取消',
+        'lock.wrong': '❌ 密碼錯誤',
+        'lock.tabTitle': '密碼鎖',
+        'lock.editTitle': '為此頁面設定密碼',
+        'lock.newPw': '新密碼',
+        'lock.confirmPw': '確認密碼',
+        'lock.save': '設定密碼',
+        'lock.empty': '⚠️ 密碼不可為空',
+        'lock.mismatch': '⚠️ 兩次輸入的密碼不一致',
+        'lock.setDone': '🔒 頁面已上鎖',
+        'lock.removeConfirm': '移除頁面「{name}」的密碼鎖？之後任何人都可以開啟。',
+        'lock.removed': '🔓 已移除密碼鎖',
+        'lock.exportBlocked': '⚠️ 請先解鎖所有已上鎖頁面（否則匯出／複製會外洩內容）',
         'widget.addWidget': '小工具標題：',
         'widget.newWidget': '新小工具',
         'widget.rename': '重新命名小工具：',
@@ -1942,6 +2001,23 @@ const I18N = {
         'page.added': '✅ 已新增页面',
         'page.renamed': '✅ 已重命名页面',
         'page.deleted': '🗑 已删除页面',
+        'lock.title': '🔒 需要密码',
+        'lock.subtitle': '此页面已加密码保护。输入密码后才可以查看及编辑。',
+        'lock.placeholder': '密码',
+        'lock.unlock': '解锁',
+        'lock.cancel': '取消',
+        'lock.wrong': '❌ 密码错误',
+        'lock.tabTitle': '密码锁',
+        'lock.editTitle': '为此页面设置密码',
+        'lock.newPw': '新密码',
+        'lock.confirmPw': '确认密码',
+        'lock.save': '设置密码',
+        'lock.empty': '⚠️ 密码不可为空',
+        'lock.mismatch': '⚠️ 两次输入的密码不一致',
+        'lock.setDone': '🔒 页面已上锁',
+        'lock.removeConfirm': '移除页面“{name}”的密码锁？之后任何人都可以打开。',
+        'lock.removed': '🔓 已移除密码锁',
+        'lock.exportBlocked': '⚠️ 请先解锁所有已上锁页面（否则导出／复制会泄露内容）',
         'widget.addWidget': '小组件标题：',
         'widget.newWidget': '新小组件',
         'widget.rename': '重命名小组件：',
@@ -2743,22 +2819,34 @@ function renderTabs() {
 
     data.pages.forEach((page, i) => {
         const tab = document.createElement('div');
-        tab.className = 'page-tab' + (i === activePageIndex ? ' active' : '');
+        const locked = isPageLocked(page);
+        tab.className = 'page-tab' + (i === activePageIndex ? ' active' : '') +
+            (isPageSealed(page) ? ' sealed' : '');
         /* × 刪除掣只喺「編輯模式」先顯示（防意外刪走成 tab 書籤） */
         const showClose = data.settings.editMode && data.pages.length > 1;
-        tab.innerHTML = `<span>${escapeHtml(page.name)}</span>` +
+        /* 鎖掣：編輯模式或本身已上鎖時顯示 */
+        const showLockBtn = data.settings.editMode || locked;
+        tab.innerHTML =
+            `<span>${escapeHtml(page.name)}</span>` +
+            (showLockBtn ? `<span class="tab-lock-btn" title="${escapeHtml(t('lock.tabTitle'))}">${locked ? '🔒' : '🔓'}</span>` : '') +
             (showClose ? `<span class="tab-close" data-page="${i}" title="Delete page">×</span>` : '');
         tab.addEventListener('click', (e) => {
-            if (e.target.classList.contains('tab-close')) return;
-            activePageIndex = i;
-            renderAll();
+            if (e.target.closest('.tab-close, .tab-lock-btn')) return;
+            withPageUnlock(i, () => {
+                activePageIndex = i;
+                renderAll();
+            });
+        });
+        tab.querySelector('.tab-lock-btn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePageLock(i);
         });
         tab.querySelector('.tab-close')?.addEventListener('click', (e) => {
             e.stopPropagation();
             deletePage(i);
         });
         tab.addEventListener('dblclick', (e) => {
-            if (e.target.classList.contains('tab-close')) return;
+            if (e.target.closest('.tab-close, .tab-lock-btn')) return;
             renamePage(i);
         });
         /* ---- Drop widget onto tab = move widget to that page ---- */
@@ -2793,6 +2881,11 @@ function renderWidgets() {
     const page = currentPage();
     if (!page) return;
 
+    /* 上鎖而未解鎖 → 只顯示解鎖畫面，唔渲染任何 widget 內容 */
+    if (isPageSealed(page)) {
+        renderPageLockScreen(page, grid);
+        return;
+    }
     page.widgets.forEach((widget) => {
         const card = document.createElement('div');
         card.className = 'widget';
@@ -2934,6 +3027,7 @@ function addPage() {
 function renamePage(index) {
     const page = data.pages[index];
     if (!page) return;
+    if (isPageSealed(page)) { promptPagePassword(page, () => renamePage(index)); return; }
     const name = prompt(t('page.rename'), page.name);
     if (!name || !name.trim()) return;
     page.name = name.trim();
@@ -2947,6 +3041,8 @@ function deletePage(index) {
         toast(t('page.cannotDelete'));
         return;
     }
+    const target = data.pages[index];
+    if (isPageSealed(target)) { promptPagePassword(target, () => deletePage(index)); return; }
     if (!confirm(t('page.deleteConfirm', { name: data.pages[index].name }))) return;
     data.pages.splice(index, 1);
     if (activePageIndex >= data.pages.length) activePageIndex = data.pages.length - 1;
@@ -2956,9 +3052,280 @@ function deletePage(index) {
 }
 
 /* ============================================================
+   13b. PAGE PASSWORD LOCK
+   密碼以 SHA-256(salt + 密碼) 存於 page.lock，多輪加鹽。
+   ⚠️ 只係 UI 層防護：資料本身仍以明文存於 localStorage／匯出檔，
+   有心人可用 devtools 直接讀。唔好當加密用。
+   ============================================================ */
+const unlockedPages = new Set();   /* 本次 session 已解鎖嘅 page id（reload 即失效） */
+
+const SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+];
+
+function rotr(x, n) { return ((x >>> n) | (x << (32 - n))) >>> 0; }
+
+/** 純 JS SHA-256 → hex（同步；避免 file:// 下 crypto.subtle 不可用） */
+function sha256Hex(str) {
+    const bytes = new TextEncoder().encode(str);
+    const len = bytes.length;
+    const total = Math.ceil((len + 9) / 64) * 64;
+    const buf = new Uint8Array(total);
+    buf.set(bytes);
+    buf[len] = 0x80;
+    const dv = new DataView(buf.buffer);
+    const bits = len * 8;
+    dv.setUint32(total - 8, Math.floor(bits / 4294967296), false);
+    dv.setUint32(total - 4, bits >>> 0, false);
+
+    const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+                               0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    const w = new Uint32Array(64);
+
+    for (let off = 0; off < total; off += 64) {
+        for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+        for (let i = 16; i < 64; i++) {
+            const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+            const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        }
+        let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+        for (let i = 0; i < 64; i++) {
+            const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+            const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0;
+            d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+        H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    return Array.from(H).map(x => x.toString(16).padStart(8, '0')).join('');
+}
+
+function randomSalt() {
+    try {
+        return Array.from(crypto.getRandomValues(new Uint8Array(16)))
+            .map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) {
+        return Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    }
+}
+
+/** 加鹽多輪 hash（6000 輪，約十幾 ms） */
+function hashPassword(pw, salt) {
+    let h = sha256Hex(salt + '\u0000' + pw);
+    for (let i = 0; i < 6000; i++) h = sha256Hex(h + salt);
+    return h;
+}
+
+function isPageLocked(page) { return !!(page && page.lock && page.lock.h); }
+/** 有鎖但本次 session 未解鎖 → 內容要遮住 */
+function isPageSealed(page) { return isPageLocked(page) && !unlockedPages.has(page.id); }
+function anySealedPages() { return data.pages.some(p => isPageSealed(p)); }
+
+/** 已上鎖頁面內嘅 URL 集合（用嚟喺全域搜尋／最常用書籤過濾，避免外洩） */
+function sealedUrlsSet() {
+    const s = new Set();
+    data.pages.forEach(p => {
+        if (!isPageSealed(p)) return;
+        (p.widgets || []).forEach(w => (w.links || []).forEach(l => { if (l && l.url) s.add(l.url); }));
+    });
+    return s;
+}
+
+/** 需要密碼 → 彈解鎖 modal；成功後執行 onOk */
+function withPageUnlock(index, onOk) {
+    const page = data.pages[index];
+    if (!page) return;
+    if (!isPageSealed(page)) { onOk(); return; }
+    promptPagePassword(page, onOk);
+}
+
+function promptPagePassword(page, onOk) {
+    const overlay = document.getElementById('modalOverlay');
+    const content = document.getElementById('modalContent');
+
+    content.innerHTML = `
+        <h3>${escapeHtml(t('lock.title'))}</h3>
+        <div class="form-group">
+            <label>${escapeHtml(page.name)}</label>
+            <input type="password" id="lockInput" autocomplete="current-password" placeholder="${escapeHtml(t('lock.placeholder'))}">
+        </div>
+        <div class="lock-msg" id="lockMsg"></div>
+        <div class="modal-actions">
+            <button class="btn" id="lockCancel">${escapeHtml(t('lock.cancel'))}</button>
+            <button class="btn btn-primary" id="lockOk">${escapeHtml(t('lock.unlock'))}</button>
+        </div>
+    `;
+
+    overlay.classList.add('open');
+
+    /* overlay / content 係持久元素 → close 時必須移除 listener，否則會疊積 */
+    const close = () => {
+        overlay.classList.remove('open');
+        overlay.removeEventListener('click', onOverlayClick);
+        content.removeEventListener('keydown', onKeydown);
+    };
+    const onOverlayClick = (e) => { if (e.target === overlay) close(); };
+    const onKeydown = (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); submit(); }
+        if (e.key === 'Escape') close();
+    };
+    const submit = () => {
+        const input = document.getElementById('lockInput');
+        const pw = input.value;
+        if (!pw) return;
+        if (hashPassword(pw, page.lock.s) === page.lock.h) {
+            unlockedPages.add(page.id);
+            close();
+            onOk && onOk();
+        } else {
+            document.getElementById('lockMsg').textContent = t('lock.wrong');
+            input.value = '';
+            input.focus();
+        }
+    };
+
+    document.getElementById('lockCancel').addEventListener('click', close);
+    document.getElementById('lockOk').addEventListener('click', submit);
+    overlay.addEventListener('click', onOverlayClick);
+    content.addEventListener('keydown', onKeydown);
+    setTimeout(() => document.getElementById('lockInput')?.focus(), 50);
+}
+
+/** 為頁面設定密碼 */
+function setPagePassword(page) {
+    const overlay = document.getElementById('modalOverlay');
+    const content = document.getElementById('modalContent');
+
+    content.innerHTML = `
+        <h3>${escapeHtml(t('lock.editTitle'))}</h3>
+        <div class="form-group">
+            <label>${escapeHtml(page.name)}</label>
+            <input type="password" id="pwNew" autocomplete="new-password" placeholder="${escapeHtml(t('lock.newPw'))}">
+        </div>
+        <div class="form-group">
+            <label>&nbsp;</label>
+            <input type="password" id="pwConfirm" autocomplete="new-password" placeholder="${escapeHtml(t('lock.confirmPw'))}">
+        </div>
+        <div class="lock-msg" id="pwMsg"></div>
+        <div class="modal-actions">
+            <button class="btn" id="pwCancel">${escapeHtml(t('lock.cancel'))}</button>
+            <button class="btn btn-primary" id="pwSave">${escapeHtml(t('lock.save'))}</button>
+        </div>
+    `;
+
+    overlay.classList.add('open');
+
+    const close = () => {
+        overlay.classList.remove('open');
+        overlay.removeEventListener('click', onOverlayClick);
+        content.removeEventListener('keydown', onKeydown);
+    };
+    const onOverlayClick = (e) => { if (e.target === overlay) close(); };
+    const onKeydown = (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); submit(); }
+        if (e.key === 'Escape') close();
+    };
+    const submit = () => {
+        const pw = document.getElementById('pwNew').value;
+        const pw2 = document.getElementById('pwConfirm').value;
+        const msg = document.getElementById('pwMsg');
+        if (!pw) { msg.textContent = t('lock.empty'); return; }
+        if (pw !== pw2) { msg.textContent = t('lock.mismatch'); return; }
+        const salt = randomSalt();
+        page.lock = { v: 1, s: salt, h: hashPassword(pw, salt) };
+        unlockedPages.add(page.id);   /* 設定者本人唔需要即刻再解鎖 */
+        saveData();
+        close();
+        renderAll();
+        toast(t('lock.setDone'));
+    };
+
+    document.getElementById('pwCancel').addEventListener('click', close);
+    document.getElementById('pwSave').addEventListener('click', submit);
+    overlay.addEventListener('click', onOverlayClick);
+    content.addEventListener('keydown', onKeydown);
+    setTimeout(() => document.getElementById('pwNew')?.focus(), 50);
+}
+
+/** 移除密碼鎖（需先輸入現有密碼） */
+function removePagePassword(page) {
+    promptPagePassword(page, () => {
+        if (!confirm(t('lock.removeConfirm', { name: page.name }))) return;
+        delete page.lock;
+        unlockedPages.delete(page.id);
+        saveData();
+        renderAll();
+        toast(t('lock.removed'));
+    });
+}
+
+/** tab 上嘅 🔒 / 🔓 按鈕 */
+function togglePageLock(index) {
+    const page = data.pages[index];
+    if (!page) return;
+    if (isPageLocked(page)) removePagePassword(page);
+    else setPagePassword(page);
+}
+
+/** 上鎖頁面嘅解鎖畫面（取代 widget grid） */
+function renderPageLockScreen(page, grid) {
+    grid.style.height = 'auto';
+    const box = document.createElement('div');
+    box.className = 'page-lock';
+    box.innerHTML = `
+        <div class="lock-ico">🔒</div>
+        <h3>${escapeHtml(page.name)}</h3>
+        <p>${escapeHtml(t('lock.subtitle'))}</p>
+        <div class="lock-form">
+            <input type="password" id="pageLockInput" autocomplete="current-password" placeholder="${escapeHtml(t('lock.placeholder'))}">
+            <button class="btn btn-primary" id="pageLockBtn">${escapeHtml(t('lock.unlock'))}</button>
+        </div>
+        <div class="lock-err" id="pageLockErr"></div>
+    `;
+    grid.appendChild(box);
+
+    const submit = () => {
+        const input = document.getElementById('pageLockInput');
+        const err = document.getElementById('pageLockErr');
+        const pw = input.value;
+        if (!pw) return;
+        if (hashPassword(pw, page.lock.s) === page.lock.h) {
+            unlockedPages.add(page.id);
+            renderAll();
+        } else {
+            err.textContent = t('lock.wrong');
+            input.value = '';
+            input.focus();
+        }
+    };
+    document.getElementById('pageLockBtn').addEventListener('click', submit);
+    document.getElementById('pageLockInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); submit(); }
+    });
+    setTimeout(() => document.getElementById('pageLockInput')?.focus(), 60);
+}
+
+/* ============================================================
    14. WIDGET CRUD
    ============================================================ */
 function addWidget() {
+    if (isPageSealed(currentPage())) {
+        promptPagePassword(currentPage(), () => addWidget());
+        return;
+    }
     showAddWidgetModal();
 }
 
@@ -3030,6 +3397,8 @@ function moveWidgetToPage(widgetId, targetPageIndex) {
     const fromPage = data.pages[activePageIndex];
     const toPage = data.pages[targetPageIndex];
     if (!fromPage || !toPage || fromPage === toPage) return;
+    /* 拖去上鎖頁面 → 要密碼 */
+    if (isPageSealed(toPage)) { promptPagePassword(toPage, () => moveWidgetToPage(widgetId, targetPageIndex)); return; }
     const idx = fromPage.widgets.findIndex(w => w.id === widgetId);
     if (idx === -1) return;
     const [moved] = fromPage.widgets.splice(idx, 1);
@@ -3236,6 +3605,7 @@ function bindSettings() {
     });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
+        if (anySealedPages()) { toast(t('lock.exportBlocked')); return; }
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -3248,6 +3618,7 @@ function bindSettings() {
 
     /* ---- Copy data to clipboard（跨裝置轉移：PC copy → 手機 paste） ---- */
     document.getElementById('copyDataBtn').addEventListener('click', async () => {
+        if (anySealedPages()) { toast(t('lock.exportBlocked')); return; }
         const text = JSON.stringify(data);
         try {
             await navigator.clipboard.writeText(text);
@@ -3415,14 +3786,17 @@ const bmSuggest = { items: [], active: -1 };
 
 function collectBmItems() {
     const items = [];
-    data.pages.forEach((p) => (p.widgets || []).forEach((w) => {
-        if (w.type && w.type !== 'links' && w.type !== 'mostvisited') return;
-        (w.links || []).forEach(l => items.push({
-            url: l.url,
-            label: l.label || prettyUrlLabel(l.url),
-            loc: p.name + ' › ' + (w.name || '')
-        }));
-    }));
+    data.pages.forEach((p) => {
+        if (isPageSealed(p)) return;   /* 上鎖頁面唔參與全域搜尋 */
+        (p.widgets || []).forEach((w) => {
+            if (w.type && w.type !== 'links' && w.type !== 'mostvisited') return;
+            (w.links || []).forEach(l => items.push({
+                url: l.url,
+                label: l.label || prettyUrlLabel(l.url),
+                loc: p.name + ' › ' + (w.name || '')
+            }));
+        });
+    });
     return items;
 }
 
@@ -3697,6 +4071,7 @@ function loadScript(src) {
 async function openSendQrModal() {
     if (!xferCanCompress) { toast(t('xfer.compressFail')); return; }
     if (location.protocol === 'file:') { toast(t('xfer.needHttp')); return; }
+    if (anySealedPages()) { toast(t('lock.exportBlocked')); return; }
 
     const payload = await xferBuildPayload();
     if (!payload) { toast(t('xfer.compressFail')); return; }
@@ -4112,6 +4487,7 @@ function stopCodePoll() {
 
 async function openSendCodeModal() {
     if (!xferCanCompress) { toast(t('xfer.compressFail')); return; }
+    if (anySealedPages()) { toast(t('lock.exportBlocked')); return; }
 
     const overlay = document.getElementById('modalOverlay');
     const content = document.getElementById('modalContent');
@@ -4867,8 +5243,9 @@ function prettyUrlLabel(url) {
     } catch { return url; }
 }
 function renderMostVisitedBody(widget, body) {
+    const sealedUrls = sealedUrlsSet();
     const entries = Object.entries(data.stats || {})
-        .filter(([u]) => /^https?:\/\//i.test(u))
+        .filter(([u]) => /^https?:\/\//i.test(u) && !sealedUrls.has(u))
         .sort((a, b) => b[1] - a[1])
         .slice(0, widget.limit || 12);
     if (!entries.length) {
@@ -4904,21 +5281,25 @@ function renderMostVisitedBody(widget, body) {
 const cmdk = { items: [], active: 0 };
 function collectPaletteItems() {
     const items = [];
-    data.pages.forEach((p) => (p.widgets || []).forEach(w => {
-        if (w.type && w.type !== 'links' && w.type !== 'mostvisited') return;
-        (w.links || []).forEach(l => items.push({
-            kind: 'link', ico: '🔗', txt: l.label, sub: getDomain(l.url), url: l.url
-        }));
-    }));
+    const sealedUrls = sealedUrlsSet();
+    data.pages.forEach((p) => {
+        if (isPageSealed(p)) return;   /* 上鎖頁面唔參與 command palette 搜尋 */
+        (p.widgets || []).forEach(w => {
+            if (w.type && w.type !== 'links' && w.type !== 'mostvisited') return;
+            (w.links || []).forEach(l => items.push({
+                kind: 'link', ico: '🔗', txt: l.label, sub: getDomain(l.url), url: l.url
+            }));
+        });
+    });
     Object.entries(data.stats || {})
-        .filter(([u]) => /^https?:\/\//i.test(u))
+        .filter(([u]) => /^https?:\/\//i.test(u) && !sealedUrls.has(u))
         .sort((a, b) => b[1] - a[1]).slice(0, 30)
         .forEach(([url, n]) => items.push({
             kind: 'link', ico: '🔗', txt: prettyUrlLabel(url), sub: getDomain(url) + ' ×' + n, url
         }));
     data.pages.forEach((p, i) => items.push({
         kind: 'action', ico: '📄', txt: p.name, sub: t('palette.pages'),
-        run: () => { activePageIndex = i; renderAll(); }
+        run: () => withPageUnlock(i, () => { activePageIndex = i; renderAll(); })
     }));
     Object.keys(THEMES).forEach(k => items.push({
         kind: 'action', ico: '🎨', txt: t('theme.' + k), sub: t('palette.themes'),
